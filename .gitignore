@@ -1,0 +1,25 @@
+# Terraform state and local data
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+
+# Secrets and SSH keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Archives
+*.zip
+
+# Local editor files
+.vscode/
