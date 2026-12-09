@@ -16,11 +16,11 @@ The lab uses two Red Hat Enterprise Linux virtual machines in Microsoft Azure. O
 | Environment | Microsoft Azure, East US 2, two RHEL 9 VMs, private VNet |
 | Server under test | `rhel-01` (`10.0.1.4`, Standard_B2s, 64 GiB OS disk) |
 | Independent client / SSH jump host | `rhel-02` (`10.0.1.5`, Standard_B1ms, 64 GiB OS disk) |
-| Workloads | Nginx (deployed); broader synthetic operations workloads (prepared for V2 setup) |
+| Workloads | Nginx, background operations worker, systemd reporting timer, and lab archive (V2 setup completed) |
 | Investigation tools used | `systemctl`, `journalctl`, `ss`, `curl`, `firewall-cmd`, `nft`, `ip`, and standard Linux utilities |
 | Blind scenarios available in scripts | 27 in V1; up to 36 in V2, subject to environment checks |
-| Incidents completed and reviewed | **2** |
-| Current status | V1 incidents documented; V2 lab setup and expanded incident validation pending |
+| Incidents completed and reviewed | **3** |
+| Current status | V2 setup and baseline checks completed; INC-003 resolved and documented; non-web V2 incidents pending |
 
 ## Why this project exists
 
@@ -82,7 +82,8 @@ The injector is an **AI-assisted training utility**, not the accomplishment bein
 | --- | --- | --- | --- |
 | INC-001 | Internal application unavailable | Recovered service activation and verified remote HTTP response | [Incident report](incidents/INC-001.md) |
 | INC-002 | Application returned unexpected behavior | Corrected response handling and verified the expected page, not just an HTTP status | [Incident report](incidents/INC-002.md) |
-| INC-003 onward | Pending blind scenarios | Not yet completed or documented | [Incident template](incidents/INC-TEMPLATE.md) |
+| INC-003 | Internal portal redirected to a retired endpoint | Removed unexpected redirect, verified client response and matching content hashes | [Incident report](incidents/INC-003.md) |
+| INC-004 onward | Pending blind scenarios | Not yet completed or documented | [Incident template](incidents/INC-TEMPLATE.md) |
 
 The incident reports contain **post-incident** technical details and therefore intentionally reveal the causes of **completed** exercises. If you are following along with a blind exercise, don't read the completed reports until after attempting it.
 
@@ -90,10 +91,11 @@ The incident reports contain **post-incident** technical details and therefore i
 
 - **Linux service management:** Distinguished *enabled*, *active*, and *runtime-masked* systemd states during INC-001.
 - **Network and application validation:** Verified service listeners and HTTP responses from a separate RHEL client, rather than relying only on local checks.
-- **Configuration investigation:** Traced an unexpected HTTP response to an active Nginx directive during INC-002.
+- **Configuration investigation:** Traced unexpected HTTP responses to Nginx redirect directives during INC-002 and INC-003.
 - **Change safety:** Learned to preserve a rollback copy and validate Nginx configuration **before** reloading it.
 - **Correctness over appearance:** Detected that HTTP `200 OK` with a two-byte body was not the expected homepage, then repaired the configuration.
 - **Operational rigor:** Kept observations, hypotheses, changes, and recovery checks separate in the incident writeups.
+- **Persistence and content integrity:** Retested a fault after a VM restart and compared server/client HTML SHA-256 hashes during INC-003.
 
 These are exercises completed so far—not a claim of comprehensive production expertise or tested high availability.
 
@@ -122,6 +124,7 @@ MasterLinux/                      # Local folder; GitHub repository can use a di
 ├── incidents/
 │   ├── INC-001.md
 │   ├── INC-002.md
+│   ├── INC-003.md
 │   └── INC-TEMPLATE.md
 ```
 
@@ -130,7 +133,7 @@ MasterLinux/                      # Local folder; GitHub repository can use a di
 1. Provision an isolated RHEL 9 environment with a server and a reachable test client. The scripts are **bound to the specific hostname and IP addresses** documented above; they are not generic installers.
 2. Confirm the operating system, SSH recovery path, firewall zones, Nginx installation, and baseline client connectivity.
 3. Review the [script safety notes](fault-injection/README.md) **before** running privileged fault injection. Do not run either script on production or a shared system.
-4. Run the V2 script's read-only `selftest`, then `setup` only when the environment satisfies its prerequisites. V2 installation and live behavior have **not yet been verified** on the Azure VMs in this portfolio.
+4. Run the V2 script's read-only `selftest`, then `setup` only when the environment satisfies its prerequisites. In this portfolio, V2 `selftest`, workload setup, the reporting timer, the background worker, and an initial client HTTP test were validated on the Azure VMs.
 5. Activate one exercise, investigate the reported symptom, prove recovery, reveal the injected fault, and reset the lab before the next exercise.
 6. Record evidence and decisions using the [incident template](incidents/INC-TEMPLATE.md).
 
